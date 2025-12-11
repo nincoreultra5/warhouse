@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse T-Shirt Inventory</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .login-box .app-tag {
+            text-align: center;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 5px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .login-box button:hover {
+            background-color: #5568d3;
+        }
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        /* Main App Styles */
+        .main-app {
+            display: none;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            font-weight: bold;
+        }
+        .header h1 {
+            margin: 0;
+        }
+        .user-info {
+            font-size: 14px;
+            color: #ddd;
+        }
+        .action-toggle {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+        .action-square {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            background-color: #888;
+            color: white;
+        }
+        .action-square.active.in {
+            background-color: #28a745;
+        }
+        .action-square.active.out {
+            background-color: #dc3545;
+        }
+        .logout-btn {
+            padding: 6px 12px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+        .action-display {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #eee;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        .section {
+            padding: 15px;
+            background-color: #fff;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .size-row, .kids-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+            scrollbar-width: thin;
+        }
+        .size-btn, .kids-box {
+            flex: none;
+            width: 70px;
+            height: 70px;
+            padding: 10px;
+            background-color: #f88;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            line-height: 50px;
+        }
+        .size-btn:hover, .kids-box:hover {
+            background-color: #f66;
+            transform: scale(1.05);
+        }
+        .size-btn.active, .kids-box.active {
+            background-color: #900;
+        }
+        .quantity-box {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+        }
+        .quantity-box input {
+            width: 60%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .add-btn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .add-btn:hover {
+            background-color: #0056b3;
+        }
+        .location-section {
+            padding: 15px;
+            background-color: #fff;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .location-section select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .submit-btn {
+            display: block;
+            width: 80%;
+            margin: 20px auto;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background-color: #218838;
+            transform: scale(1.02);
+        }
+        .cart-items {
+            padding: 15px;
+            background-color: #fff;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .cart-items ul {
+            list-style: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .cart-items li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+        .cart-item-info {
+            flex: 1;
+        }
+        .remove-item {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-item:hover {
+            background-color: #c82333;
+        }
+        .cart-summary {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .bottom-list {
+            padding: 15px;
+            background-color: #fff;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .bottom-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .bottom-list li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="login-page">
+        <div class="login-box">
+            <h2>Warehouse Login</h2>
+            <div class="app-tag">🏭 Warehouse Access Only</div>
+            <form id="login-form">
+                <input type="text" id="login-username" placeholder="Username" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Login</button>
+                <div class="error-message" id="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="main-app">
+        <div class="header">
+            <div>
+                <h1>Warehouse Stock Management</h1>
+                <div class="user-info" id="user-info"></div>
+            </div>
+            <div class="action-toggle">
+                <div class="action-square in" id="in-btn" onclick="setAction('in')">IN</div>
+                <div class="action-square out" id="out-btn" onclick="setAction('out')">OUT</div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        <div class="action-display" id="action-display"></div>
+
+        <div class="section">
+            <h3>Kids Sizes (26-32)</h3>
+            <div class="kids-scroll" id="kids-scroll"></div>
+            <div class="quantity-box">
+                <input type="number" id="kids-quantity" placeholder="Enter Quantity" min="1">
+                <button class="add-btn" onclick="addKidsItem()">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Adults Sizes</h3>
+            <div class="size-row" id="adult-sizes"></div>
+            <div class="quantity-box">
+                <input type="number" id="adult-quantity" placeholder="Enter Quantity" min="1">
+                <button class="add-btn" onclick="addAdultItem()">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="cart-items">
+            <h3>🛒 Shopping Cart</h3>
+            <ul id="cart-list"></ul>
+            <div class="cart-summary" id="cart-summary" style="display: none;">
+                Total Items: <span id="total-items">0</span>
+            </div>
+        </div>
+
+        <div class="location-section">
+            <h3>Select Destination Location</h3>
+            <select id="location-select">
+                <option value="">Select Location</option>
+                <option value="Org A">Org A</option>
+                <option value="Org B">Org B</option>
+                <option value="Mathma Nagar">Mathma Nagar</option>
+            </select>
+        </div>
+
+        <button class="submit-btn" id="submit-btn" onclick="submitCart()">Submit All to Database</button>
+
+        <div class="bottom-list">
+            <h3>Recent Transactions</h3>
+            <ul id="transaction-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        const adultsSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+        const kidsSizes = ['26', '28', '30', '32'];
+        let currentAction = null;
+        let cart = []; // Shopping cart
+        let transactionList = [];
+        let currentUser = null;
+
+        // Supabase configuration
+        const supabaseUrl = 'https://ylrfinilcktpmaslaytn.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlscmZpbmlsY2t0cG1hc2xheXRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU0Mzg5NTAsImV4cCI6MjA4MTAxNDk1MH0.GrVMQVfED2xiyZk25XhZSBY5pHwilH7NixedsvlhEME';
+        
+        const headers = {
+            'apikey': supabaseKey,
+            'Authorization': `Bearer ${supabaseKey}`,
+            'Content-Type': 'application/json'
+        };
+
+        // ALLOWED ORGANIZATION FOR THIS APP
+        const ALLOWED_ORGANIZATION = 'Warehouse';
+
+        // Login form handler with organization restriction
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('error-message');
+
+            try {
+                // Query users table with organization filter
+                const response = await fetch(`${supabaseUrl}/rest/v1/users?username=eq.${username}&password=eq.${password}&organization=eq.${ALLOWED_ORGANIZATION}`, {
+                    method: 'GET',
+                    headers: headers
+                });
+
+                const users = await response.json();
+
+                if (users && users.length > 0) {
+                    currentUser = users[0];
+                    
+                    // Double check organization (security layer)
+                    if (currentUser.organization !== ALLOWED_ORGANIZATION) {
+                        errorMsg.textContent = 'Access Denied: Warehouse access only';
+                        errorMsg.style.display = 'block';
+                        return;
+                    }
+                    
+                    errorMsg.style.display = 'none';
+                    showMainApp();
+                } else {
+                    errorMsg.textContent = 'Invalid credentials or unauthorized access';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.textContent = 'Login failed. Please try again.';
+                errorMsg.style.display = 'block';
+                console.error('Login error:', error);
+            }
+        });
+
+        function showMainApp() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            document.getElementById('user-info').textContent = `${currentUser.name} (${currentUser.organization})`;
+        }
+
+        function logout() {
+            currentUser = null;
+            currentAction = null;
+            document.getElementById('in-btn').classList.remove('active');
+            document.getElementById('out-btn').classList.remove('active');
+            document.getElementById('login-page').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+            cart = [];
+            updateCart();
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+        }
+
+        function createSizeButtons(containerId, sizes, isAdult = true) {
+            const container = document.getElementById(containerId);
+            sizes.forEach(size => {
+                const btn = document.createElement('button');
+                btn.className = isAdult ? 'size-btn' : 'kids-box';
+                btn.dataset.size = size;
+                btn.textContent = size;
+                btn.onclick = function() {
+                    // Allow multiple selection
+                    this.classList.toggle('active');
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function setAction(action) {
+            currentAction = action;
+            document.getElementById('in-btn').classList.remove('active');
+            document.getElementById('out-btn').classList.remove('active');
+            document.getElementById(`${action}-btn`).classList.add('active');
+            
+            document.getElementById('submit-btn').textContent = action === 'in' ? 'Submit All - Stock IN' : 'Submit All - Stock OUT';
+            document.getElementById('action-display').textContent = action === 'in' ? 'Mode: STOCK IN' : 'Mode: STOCK OUT';
+            document.getElementById('action-display').style.display = 'block';
+        }
+
+        function addKidsItem() {
+            if (!currentAction) {
+                alert('Please select IN or OUT first.');
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('kids-quantity').value);
+            if (!quantity || quantity <= 0) {
+                alert('Please enter a valid quantity.');
+                return;
+            }
+
+            const selectedSizes = [];
+            document.querySelectorAll('#kids-scroll .kids-box.active').forEach(btn => {
+                selectedSizes.push(btn.dataset.size);
+            });
+
+            if (selectedSizes.length === 0) {
+                alert('Please select at least one size.');
+                return;
+            }
+
+            // Add each size to cart
+            selectedSizes.forEach(size => {
+                cart.push({
+                    category: 'kids',
+                    size: size,
+                    quantity: quantity,
+                    action: currentAction
+                });
+            });
+
+            updateCart();
+            
+            // Clear selections
+            document.getElementById('kids-quantity').value = '';
+            document.querySelectorAll('#kids-scroll .kids-box.active').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        function addAdultItem() {
+            if (!currentAction) {
+                alert('Please select IN or OUT first.');
+                return;
+            }
+
+            const quantity = parseInt(document.getElementById('adult-quantity').value);
+            if (!quantity || quantity <= 0) {
+                alert('Please enter a valid quantity.');
+                return;
+            }
+
+            const selectedSizes = [];
+            document.querySelectorAll('#adult-sizes .size-btn.active').forEach(btn => {
+                selectedSizes.push(btn.dataset.size);
+            });
+
+            if (selectedSizes.length === 0) {
+                alert('Please select at least one size.');
+                return;
+            }
+
+            // Add each size to cart
+            selectedSizes.forEach(size => {
+                cart.push({
+                    category: 'adults',
+                    size: size,
+                    quantity: quantity,
+                    action: currentAction
+                });
+            });
+
+            updateCart();
+            
+            // Clear selections
+            document.getElementById('adult-quantity').value = '';
+            document.querySelectorAll('#adult-sizes .size-btn.active').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cart-list');
+            const summary = document.getElementById('cart-summary');
+            list.innerHTML = '';
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<li style="text-align: center; color: #999;">Cart is empty</li>';
+                summary.style.display = 'none';
+                return;
+            }
+
+            summary.style.display = 'block';
+            document.getElementById('total-items').textContent = cart.length;
+            
+            cart.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="cart-item-info">
+                        <strong>${item.action.toUpperCase()}</strong> - ${item.category.toUpperCase()}<br>
+                        Size: <strong>${item.size}</strong> | Qty: <strong>${item.quantity}</strong>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${index})">Remove</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        async function submitCart() {
+            if (cart.length === 0) {
+                alert('Cart is empty. Please add items first.');
+                return;
+            }
+
+            const location = document.getElementById('location-select').value;
+            
+            if (!location || location === '') {
+                alert('Please select a destination location (Org A, Org B, or Mathma Nagar).');
+                return;
+            }
+
+            // Process each item in cart
+            for (const item of cart) {
+                try {
+                    // Update Warehouse stock (subtract if OUT, add if IN)
+                    const warehouseCheckUrl = `${supabaseUrl}/rest/v1/stock?organization=eq.Warehouse&size=eq.${item.size}&category=eq.${item.category}`;
+                    const warehouseCheckResponse = await fetch(warehouseCheckUrl, {
+                        method: 'GET',
+                        headers: headers
+                    });
+                    const warehouseStock = await warehouseCheckResponse.json();
+
+                    if (warehouseStock && warehouseStock.length > 0) {
+                        const currentQty = warehouseStock[0].quantity;
+                        const newQty = currentQty + (item.action === 'in' ? item.quantity : -item.quantity);
+                        
+                        const updateUrl = `${supabaseUrl}/rest/v1/stock?organization=eq.Warehouse&size=eq.${item.size}&category=eq.${item.category}`;
+                        await fetch(updateUrl, {
+                            method: 'PATCH',
+                            headers: headers,
+                            body: JSON.stringify({ 
+                                quantity: newQty,
+                                updated_at: new Date().toISOString()
+                            })
+                        });
+                    } else {
+                        // Insert new stock record for Warehouse
+                        const insertUrl = `${supabaseUrl}/rest/v1/stock`;
+                        await fetch(insertUrl, {
+                            method: 'POST',
+                            headers: headers,
+                            body: JSON.stringify({
+                                organization: 'Warehouse',
+                                size: item.size,
+                                category: item.category,
+                                quantity: item.action === 'in' ? item.quantity : -item.quantity
+                            })
+                        });
+                    }
+
+                    // If OUT, update destination organization stock (ADD to their stock)
+                    if (item.action === 'out') {
+                        const destCheckUrl = `${supabaseUrl}/rest/v1/stock?organization=eq.${location}&size=eq.${item.size}&category=eq.${item.category}`;
+                        const destCheckResponse = await fetch(destCheckUrl, {
+                            method: 'GET',
+                            headers: headers
+                        });
+                        const destStock = await destCheckResponse.json();
+
+                        if (destStock && destStock.length > 0) {
+                            const destCurrentQty = destStock[0].quantity;
+                            const destNewQty = destCurrentQty + item.quantity;
+                            
+                            const destUpdateUrl = `${supabaseUrl}/rest/v1/stock?organization=eq.${location}&size=eq.${item.size}&category=eq.${item.category}`;
+                            await fetch(destUpdateUrl, {
+                                method: 'PATCH',
+                                headers: headers,
+                                body: JSON.stringify({ 
+                                    quantity: destNewQty,
+                                    updated_at: new Date().toISOString()
+                                })
+                            });
+                        } else {
+                            // Insert new stock for destination org
+                            const destInsertUrl = `${supabaseUrl}/rest/v1/stock`;
+                            await fetch(destInsertUrl, {
+                                method: 'POST',
+                                headers: headers,
+                                body: JSON.stringify({
+                                    organization: location,
+                                    size: item.size,
+                                    category: item.category,
+                                    quantity: item.quantity
+                                })
+                            });
+                        }
+                    }
+
+                    // Log transaction for Warehouse
+                    const transUrl = `${supabaseUrl}/rest/v1/transactions`;
+                    await fetch(transUrl, {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify({
+                            organization: 'Warehouse',
+                            size: item.size,
+                            quantity: item.quantity,
+                            type: item.action,
+                            reason: item.action === 'out' ? `Sent to ${location}` : `Received from supplier`,
+                            user_name: currentUser.username
+                        })
+                    });
+
+                    // If OUT, log transaction for destination org
+                    if (item.action === 'out') {
+                        await fetch(transUrl, {
+                            method: 'POST',
+                            headers: headers,
+                            body: JSON.stringify({
+                                organization: location,
+                                size: item.size,
+                                quantity: item.quantity,
+                                type: 'in',
+                                reason: `Received from Warehouse`,
+                                user_name: currentUser.username
+                            })
+                        });
+                    }
+
+                    const transactionText = `${item.action.toUpperCase()} - ${item.category} Size ${item.size} Qty ${item.quantity} ${item.action === 'out' ? '→ ' + location : '← Supplier'}`;
+                    transactionList.unshift(transactionText);
+                } catch (error) {
+                    console.error('Error updating database:', error);
+                    alert('Error updating database. Please check console.');
+                    return;
+                }
+            }
+
+            updateTransactionList();
+            cart = [];
+            updateCart();
+            document.getElementById('location-select').value = '';
+            alert(`Successfully processed ${cart.length === 0 ? transactionList.length : 0} items!`);
+        }
+
+        function updateTransactionList() {
+            const list = document.getElementById('transaction-list');
+            list.innerHTML = '';
+            transactionList.slice(0, 15).forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+        }
+
+        // Initialize UI
+        createSizeButtons('adult-sizes', adultsSizes, true);
+        createSizeButtons('kids-scroll', kidsSizes, false);
+    </script>
+</body>
+</html>
